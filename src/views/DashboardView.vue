@@ -1,7 +1,11 @@
+<script setup lang="ts">
+import { APP_NAME } from '../config';
+</script>
+
 <template>
   <div class="layout">
     <header class="header">
-      <h2>ServicePhone CRM</h2>
+      <h2>{{ APP_NAME }}</h2>
       <div class="user-info">Мастер: Денис</div>
     </header>
 
@@ -10,7 +14,7 @@
     </main>
 
     <footer class="footer">
-      &copy; 2026 ServicePhone. Все права защищены.
+      &copy; 2026 {{ APP_NAME }}. Все права защищены.
     </footer>
   </div>
 </template>
