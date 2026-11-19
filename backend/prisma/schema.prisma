@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TECHNICIAN
+  CUSTOMER
+}
+
+enum OrderStatus {
+  NEW
+  DIAGNOSTICS
+  REPAIR
+  READY
+  ISSUED
+  CANCELLED
+}
+
+enum StockTransactionType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+model User {
+  id          String       @id @default(cuid())
+  telegramId  String?      @unique
+  name        String
+  username    String?
+  phone       String?
+  role        Role         @default(CUSTOMER)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  orders      RepairOrder[]
+  history     StatusHistory[]
+  feedback    Feedback[]
+  linkTokens  TelegramLinkToken[]
+}
+
+model RepairOrder {
+  id          String       @id @default(cuid())
+  number      Int          @unique @default(autoincrement())
+  customerId  String?
+  customer    User?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerName String
+  phone       String
+  device      String
+  issue       String
+  status      OrderStatus  @default(NEW)
+  amount      Int          @default(0)
+  notes       String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  history     StatusHistory[]
+  feedback    Feedback?
+  linkTokens  TelegramLinkToken[]
+
+  @@index([phone])
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+model StatusHistory {
+  id          String      @id @default(cuid())
+  orderId     String
+  order       RepairOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  comment     String?
+  actorId     String?
+  actor       User?       @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime    @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model InventoryItem {
+  id          String             @id @default(cuid())
+  sku         String?            @unique
+  name        String
+  description String?
+  quantity    Int                @default(0)
+  minQuantity Int                @default(0)
+  unit        String             @default("шт.")
+  price       Int                @default(0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  transactions StockTransaction[]
+}
+
+model StockTransaction {
+  id          String               @id @default(cuid())
+  itemId      String
+  item        InventoryItem        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  type        StockTransactionType
+  quantity    Int
+  note        String?
+  actorId     String?
+  createdAt   DateTime             @default(now())
+
+  @@index([itemId, createdAt])
+}
+
+model Feedback {
+  id        String      @id @default(cuid())
+  orderId   String      @unique
+  order     RepairOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rating    Int
+  comment   String?
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt])
+}
+
+model TelegramLinkToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   String
+  order     RepairOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}

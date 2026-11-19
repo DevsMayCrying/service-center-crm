@@ -1,0 +1,2 @@
+<script setup lang="ts">import dayjs from 'dayjs'; import 'dayjs/locale/ru'; dayjs.locale('ru'); const steps = ['Заказ принят', 'Диагностика', 'В работе', 'Готов к выдаче']</script>
+<template><ol class="timeline"><li v-for="(step, index) in steps" :key="step" :class="{complete:index<2, active:index===2}"><span class="timeline-dot"></span><div><strong>{{ step }}</strong><small>{{ index < 2 ? dayjs().subtract(2-index, 'day').format('D MMMM, HH:mm') : 'Ожидается' }}</small></div></li></ol></template>

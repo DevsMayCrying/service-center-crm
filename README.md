@@ -1,42 +1,100 @@
-# .
+# Service Phone CRM
 
-This template should help get you started developing with Vue 3 in Vite.
+CRM MVP для сервисного центра ремонта электроники.
 
-## Recommended IDE Setup
+## Технологии
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- Frontend: Vue 3, TypeScript strict, Vite, Vue Router 4, PrimeVue 4, Pinia, vee-validate, Zod, Axios, Day.js, Vitest.
+- Backend: Node.js 20, Express 4, TypeScript strict, Prisma, PostgreSQL 16, Zod, JWT, Telegram Login Widget, Pino.
+- DevOps: Docker, Docker Compose, Prisma Migrate.
 
-## Recommended Browser Setup
+## Предварительные требования
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+- Node.js 20.19 или новее.
+- Docker Desktop с Docker Compose или локальный PostgreSQL 16.
+- Telegram-бот, созданный через @BotFather.
 
-## Type Support for `.vue` Imports in TS
+## Настройка Telegram
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+1. Создайте бота через @BotFather командой `/newbot`.
+2. Выполните `/setdomain` и укажите домен frontend.
+3. Скопируйте имя бота в `VITE_TELEGRAM_BOT_NAME`.
+4. Скопируйте токен бота в `TELEGRAM_BOT_TOKEN`.
+5. Сотрудники должны быть предварительно зарегистрированы.
 
-## Customize configuration
+## Быстрый запуск через Docker
 
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
+```bash
+cp .env.example .env
+docker compose up --build -d
+cd backend
+npm ci
+npm run migrate
+npm run seed
 ```
 
-### Compile and Hot-Reload for Development
+Frontend: `http://localhost:5173`. Backend: `http://localhost:3000`. Проверка здоровья: `http://localhost:3000/healthz`.
 
-```sh
+## Локальный запуск без Docker
+
+```bash
+cp .env.example backend/.env
+cd backend
+npm ci
+npx prisma generate
+npm run migrate:dev
+npm run seed
+npm run dev
+
+cd ..
+npm ci
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
+## Переменные окружения
 
-```sh
+| Переменная | Назначение | Пример |
+|---|---|---|
+| DATABASE_URL | Подключение к PostgreSQL | postgresql://postgres:postgres@localhost:5432/servicephone |
+| JWT_SECRET | Секрет JWT; минимум 32 символа | random-secret-at-least-32-characters |
+| JWT_EXPIRES_IN | Срок действия токена | 7d |
+| TELEGRAM_BOT_TOKEN | Токен Telegram-бота | 123456:ABC |
+| CORS_ORIGIN | Разрешённый origin frontend | http://localhost:5173 |
+| COOKIE_SECURE | Secure-cookie | false |
+| ADMIN_TELEGRAM_IDS | Telegram ID администраторов | 123456789 |
+| PORT | Порт backend | 3000 |
+| VITE_API_URL | URL backend для Axios | http://localhost:3000 |
+| VITE_TELEGRAM_BOT_NAME | Имя бота для виджета | service_center_bot |
+
+## Команды frontend
+
+```bash
+npm run dev
 npm run build
+npm run lint
+npm test -- --coverage
 ```
+
+## Команды backend
+
+```bash
+npm run dev
+npm run build
+npm run lint
+npm test -- --coverage
+npm run smoke
+npm run migrate
+npm run seed
+```
+
+## Маршруты frontend
+
+- `/` — публичная стартовая страница.
+- `/status/:receiptNo` — статус заявки.
+- `/login` — вход через Telegram.
+- `/me` — заявки клиента.
+- `/staff/orders` — заявки сотрудника.
+- `/staff/clients` — база клиентов.
+- `/staff/catalogs` — справочники.
+- `/admin/users` — пользователи.
+- `/admin/reports` — отчёты.

@@ -1,16 +1,17 @@
 import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import PrimeVue from 'primevue/config'
 import App from './App.vue'
 import router from './router'
-import PrimeVue from 'primevue/config'
-import Aura from '@primevue/themes/aura'
+import './assets/styles/tokens.css'
+import './assets/styles/base.css'
+import { servicePhonePreset } from './theme/preset'
+import './assets/main.css'
+
+document.documentElement.classList.add('dark')
 
 const app = createApp(App)
-
-app .use(router)
-app.use(PrimeVue, {
-    theme: {
-        preset: Aura
-    }
-})
-
+app.use(createPinia())
+app.use(router)
+app.use(PrimeVue, { theme: { preset: servicePhonePreset, options: { darkModeSelector: '.dark' } } })
 app.mount('#app')
