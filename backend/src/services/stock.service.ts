@@ -1,4 +1,4 @@
-import { StockTransactionType } from '@prisma/client';
+import { StockTransactionType, type StockTransactionType as TransactionType } from '../lib/domain';
 import { HttpError } from '../lib/errors';
 import { prisma } from '../lib/prisma';
 
@@ -25,7 +25,7 @@ export async function listTransactions(itemId: string) {
   return prisma.stockTransaction.findMany({ where: { itemId }, orderBy: { createdAt: 'desc' } });
 }
 
-export async function recordStockTransaction(itemId: string, input: { type: StockTransactionType; quantity: number; note?: string }, actorId: string) {
+export async function recordStockTransaction(itemId: string, input: { type: TransactionType; quantity: number; note?: string }, actorId: string) {
   return prisma.$transaction(async (tx) => {
     const item = await tx.inventoryItem.findUnique({ where: { id: itemId } });
     if (!item) throw new HttpError(404, 'Stock item not found');

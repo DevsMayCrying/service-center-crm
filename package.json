@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run type-check && vite build",
+    "build:backend": "npm run build --prefix backend",
+    "demo": "npm run build && npm run build:backend && node scripts/start-demo.mjs",
     "build-only": "vite build",
     "preview": "vite preview",
     "type-check": "vue-tsc --noEmit",

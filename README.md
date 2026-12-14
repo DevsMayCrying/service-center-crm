@@ -1,100 +1,98 @@
-# Service Phone CRM
+# ServicePhone — CRM сервиса ремонта техники
 
-CRM MVP для сервисного центра ремонта электроники.
+Локальная CRM для учёта клиентов и заявок на ремонт, истории статусов, складских остатков и отзывов. Для демонстрации не нужны Telegram, почтовый сервер, интернет или отдельный сервер базы данных.
 
 ## Технологии
 
-- Frontend: Vue 3, TypeScript strict, Vite, Vue Router 4, PrimeVue 4, Pinia, vee-validate, Zod, Axios, Day.js, Vitest.
-- Backend: Node.js 20, Express 4, TypeScript strict, Prisma, PostgreSQL 16, Zod, JWT, Telegram Login Widget, Pino.
-- DevOps: Docker, Docker Compose, Prisma Migrate.
+- Frontend: Vue 3, TypeScript, Vite, Vue Router, PrimeVue, Pinia, Vitest.
+- Backend: Node.js, Express, TypeScript, Prisma, SQLite, Zod, JWT, Vitest.
+- Тестирование: frontend и API unit-тесты; backend-тесты используют mock Prisma и не требуют БД.
 
-## Предварительные требования
+## Локальный запуск для защиты
 
-- Node.js 20.19 или новее.
-- Docker Desktop с Docker Compose или локальный PostgreSQL 16.
-- Telegram-бот, созданный через @BotFather.
-
-## Настройка Telegram
-
-1. Создайте бота через @BotFather командой `/newbot`.
-2. Выполните `/setdomain` и укажите домен frontend.
-3. Скопируйте имя бота в `VITE_TELEGRAM_BOT_NAME`.
-4. Скопируйте токен бота в `TELEGRAM_BOT_TOKEN`.
-5. Сотрудники должны быть предварительно зарегистрированы.
-
-## Быстрый запуск через Docker
+Требуется Node.js 20.19+ и npm. Сначала установите зависимости на компьютере, где доступен интернет:
 
 ```bash
-cp .env.example .env
-docker compose up --build -d
-cd backend
 npm ci
-npm run migrate
-npm run seed
+npm ci --prefix backend
 ```
 
-Frontend: `http://localhost:5173`. Backend: `http://localhost:3000`. Проверка здоровья: `http://localhost:3000/healthz`.
+Для полностью автономного стенда перенесите папку проекта вместе с `node_modules` в обоих каталогах (`node_modules` и `backend/node_modules`). Устанавливать зависимости на стенде не потребуется. Переносите сборку на той же ОС и архитектуре, где будет запуск: Prisma использует платформенный движок SQLite.
 
-## Локальный запуск без Docker
+Запуск приложения:
 
 ```bash
-cp .env.example backend/.env
-cd backend
-npm ci
-npx prisma generate
-npm run migrate:dev
-npm run seed
-npm run dev
-
-cd ..
-npm ci
-npm run dev
+npm run demo
 ```
 
-## Переменные окружения
+Команда собирает интерфейс и API, создаёт/обновляет локальную схему БД, добавляет демонстрационные записи и запускает приложение на `http://localhost:3000`. Остановить сервер можно `Ctrl+C`.
 
-| Переменная | Назначение | Пример |
+В проект включён заполненный файл базы `backend/data/servicephone.db` с тремя демонстрационными аккаунтами, заявками и складскими позициями. Миграция и seed-скрипт также находятся в проекте: если файл БД удалён, `npm run demo` создаст его заново. Данные сохраняются между перезапусками. `backend/data` — единственная папка с изменяемыми данными; чтобы сохранить состояние перед переносом/защитой, скопируйте файл после остановки приложения. Для первичной подготовки базы запустите команду выше и после создания файла остановите сервер через `Ctrl+C`. Резервную копию БД можно сделать обычным копированием этого файла после остановки приложения.
+
+## Демонстрационные учётные записи
+
+Все аккаунты создаются автоматически при первом запуске. У клиента роль назначается сервером; самостоятельная регистрация не может создать сотрудника или администратора. Переменные `DEMO_*` задают начальные данные только при создании пустой БД.
+
+| Роль | Email | Пароль |
 |---|---|---|
-| DATABASE_URL | Подключение к PostgreSQL | postgresql://postgres:postgres@localhost:5432/servicephone |
-| JWT_SECRET | Секрет JWT; минимум 32 символа | random-secret-at-least-32-characters |
-| JWT_EXPIRES_IN | Срок действия токена | 7d |
-| TELEGRAM_BOT_TOKEN | Токен Telegram-бота | 123456:ABC |
-| CORS_ORIGIN | Разрешённый origin frontend | http://localhost:5173 |
-| COOKIE_SECURE | Secure-cookie | false |
-| ADMIN_TELEGRAM_IDS | Telegram ID администраторов | 123456789 |
-| PORT | Порт backend | 3000 |
-| VITE_API_URL | URL backend для Axios | http://localhost:3000 |
-| VITE_TELEGRAM_BOT_NAME | Имя бота для виджета | service_center_bot |
+| Администратор | `admin@servicephone.local` | `Admin12345` |
+| Сотрудник | `master@servicephone.local` | `Master12345` |
+| Клиент | `client@servicephone.local` | `Client12345` |
 
-## Команды frontend
+Вход и регистрация работают локально по email и паролю. При регистрации подтверждение почты не отправляется и не требуется — интернет и SMTP-сервер на защите недоступны. Пароли в базе хранятся как хеши scrypt.
 
-```bash
-npm run dev
-npm run build
-npm run lint
-npm test -- --coverage
-```
+После входа сотрудник работает с заказами на доске `/staff/orders`: карточки можно перемещать между этапами ремонта, назначать мастера и вести чек-лист задач. Изменения сохраняются в SQLite и попадают в историю заказа. На `/staff/overview` показана сводка из той же базы. Клиент видит свои связанные заказы после входа, а статус отдельного заказа можно проверить на `/status` по номеру заказа и телефону. Публичные заявки с главной страницы также создаются в локальной базе как новые заказы.
 
-## Команды backend
+## Разработка
+
+Запустите backend в одном терминале:
 
 ```bash
-npm run dev
-npm run build
-npm run lint
-npm test -- --coverage
-npm run smoke
+cd backend
+npm ci
+cp .env.example .env
 npm run migrate
 npm run seed
+npm run dev
 ```
 
-## Маршруты frontend
+Запустите frontend в другом терминале:
 
-- `/` — публичная стартовая страница.
-- `/status/:receiptNo` — статус заявки.
-- `/login` — вход через Telegram.
+```bash
+npm ci
+npm run dev
+```
+
+Vite проксирует `/api` на локальный backend. Для первого запуска базы команды `migrate` и `seed` достаточно выполнить один раз.
+
+## Проверки
+
+```bash
+npm test
+npm run build
+npm run lint
+npm test --prefix backend
+npm run build --prefix backend
+```
+
+## Запуск через Docker Compose
+
+Docker-вариант также использует SQLite-файл проекта и не требует контейнера базы данных:
+
+```bash
+docker compose up --build
+```
+
+Первую сборку Docker-образов нужно выполнить при доступе к интернету или заранее перенести готовые образы на стенд. Для защиты без Docker используйте `npm run demo`.
+
+## Основные маршруты
+
+- `/` — публичная страница сервиса.
+- `/status/:receiptNo` — проверка статуса заявки.
+- `/login` — вход или регистрация по email.
 - `/me` — заявки клиента.
 - `/staff/orders` — заявки сотрудника.
 - `/staff/clients` — база клиентов.
-- `/staff/catalogs` — справочники.
+- `/staff/catalogs` — справочники и склад.
 - `/admin/users` — пользователи.
 - `/admin/reports` — отчёты.

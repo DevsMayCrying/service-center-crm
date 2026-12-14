@@ -1,2 +1,38 @@
-<script setup lang="ts">import dayjs from 'dayjs'; import 'dayjs/locale/ru'; dayjs.locale('ru'); const steps = ['Заказ принят', 'Диагностика', 'В работе', 'Готов к выдаче']</script>
-<template><ol class="timeline"><li v-for="(step, index) in steps" :key="step" :class="{complete:index<2, active:index===2}"><span class="timeline-dot"></span><div><strong>{{ step }}</strong><small>{{ index < 2 ? dayjs().subtract(2-index, 'day').format('D MMMM, HH:mm') : 'Ожидается' }}</small></div></li></ol></template>
+<script setup lang="ts">
+import { statusLabel } from '../utils/order-status'
+import type { OrderStatusHistory } from '../types'
+
+defineProps<{ history: OrderStatusHistory[] }>()
+
+function commentLabel(comment: string) {
+  return comment === 'Order created' ? 'Заказ создан' : comment
+}
+</script>
+
+<template>
+  <ol
+    v-if="history.length"
+    class="timeline"
+  >
+    <li
+      v-for="(entry, index) in history"
+      :key="entry.id"
+      :class="{ complete: index < history.length - 1, active: index === history.length - 1 }"
+    >
+      <span class="timeline-dot"></span>
+      <div>
+        <strong>{{ statusLabel(entry.to) }}</strong>
+        <small>{{ new Date(entry.createdAt).toLocaleString('ru-RU') }}</small>
+        <p v-if="entry.comment">
+          {{ commentLabel(entry.comment) }}
+        </p>
+      </div>
+    </li>
+  </ol>
+  <p
+    v-else
+    class="empty-timeline"
+  >
+    История изменений пока пуста.
+  </p>
+</template>

@@ -1,4 +1,6 @@
-export const brand = { name:'Сфера ремонта', since:'2013', warranty:'1 год', email:'info@sfera-remonta.ru', domain:'sfera-remonta.ru' }
+import { APP_NAME } from '../config'
+
+export const brand = { name: APP_NAME, since:'2013', warranty:'1 год', email:'info@sfera-remonta.ru', domain:'sfera-remonta.ru' }
 export const hero = {
   eyebrow:'01 / ПРЕМИАЛЬНЫЙ СЕРВИС С 2013 ГОДА',
   title:'Ремонт Apple с гарантией 1 год и фотоотчётом каждого этапа',

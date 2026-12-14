@@ -1,0 +1,69 @@
+Attached Element Context from Integrated Browser
+
+Element: span.p-button-label
+
+URL: http://127.0.0.1:3000/staff/orders
+
+HTML Path: div#app > div.app-shell > section.workspace > main.page-content > header.page-heading > button.p-button.p-component > span.p-button-label
+
+Outer HTML:
+```html
+<span class="p-button-label" data-pc-section="label" data-p="">Новый заказ</span>
+```
+
+Dimensions:
+- top: 117px
+- left: 1288px
+- width: 99px
+- height: 19px
+
+CSS:
+```css
+* { box-sizing:border-box }
+*, ::before, ::after { box-sizing:border-box; }
+.p-button-label { font-weight:var(--p-button-label-font-weight); }
+
+/* Pseudo-elements */
+::selection { background:var(--red-500);color:var(--text-inverse) }
+::-webkit-scrollbar { width:10px;height:10px }
+::-webkit-scrollbar-thumb { background:var(--graphite-600);border:2px solid var(--graphite-900);border-radius:9999px }
+::-webkit-scrollbar-track { background:var(--graphite-900) }
+
+/* Inherited */
+button, input, textarea, select { font:inherit }
+.p-button { cursor:pointer; color:var(--p-button-primary-color); font-size:1rem; font-family:inherit; font-feature-settings:inherit }
+.app-shell { color:var(--text-secondary) }
+body { color:var(--text-secondary); font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif; font-size:14px }
+
+/* Resolved values */
+border-radius: 0px;
+box-sizing: border-box;
+color: rgb(22, 24, 29);
+cursor: pointer;
+display: block;
+font-family: Inter, -apple-system, "system-ui", "Segoe UI", sans-serif;
+font-feature-settings: normal;
+font-kerning: auto;
+font-size: 16px;
+font-size-adjust: none;
+font-stretch: 100%;
+font-style: normal;
+font-weight: 500;
+height: 19px;
+letter-spacing: normal /*UA*/;
+line-height: normal;
+text-align: center /*UA*/;
+text-indent: 0px /*UA*/;
+text-transform: none /*UA*/;
+width: 98.6484px;
+word-spacing: 0px /*UA*/;
+
+/* CSS variables */
+--text-secondary: #b8bec9;
+--text-inverse: #fff;
+--p-button-label-font-weight: 500;
+--graphite-900: #16181d;
+--p-button-primary-color: #16181D;
+--graphite-600: #4a505c;
+--red-500: #e02424;
+```

@@ -1,20 +1,4 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_DB: servicephone
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d servicephone"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
   backend:
     build:
       context: ./backend
@@ -22,28 +6,28 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/servicephone?schema=public
+      HOST: 0.0.0.0
+      DATABASE_URL: file:/app/data/servicephone.db
       JWT_SECRET: ${JWT_SECRET:-change-this-development-secret-at-least-32-characters}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       CORS_ORIGIN: http://localhost:5173
       COOKIE_SECURE: "false"
-      SEED_ADMIN_TELEGRAM_ID: ${SEED_ADMIN_TELEGRAM_ID:-100000001}
-      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Administrator}
-    command: sh -c "npm run migrate && npm run seed && npm start"
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@servicephone.local}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-Admin12345}
+      DEMO_TECHNICIAN_EMAIL: ${DEMO_TECHNICIAN_EMAIL:-master@servicephone.local}
+      DEMO_TECHNICIAN_PASSWORD: ${DEMO_TECHNICIAN_PASSWORD:-Master12345}
+      DEMO_CUSTOMER_EMAIL: ${DEMO_CUSTOMER_EMAIL:-client@servicephone.local}
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:-Client12345}
+    command: npm run start:demo
+    volumes:
+      - ./backend/data:/app/data
     ports:
-      - "3000:3000"
-    depends_on:
-      postgres:
-        condition: service_healthy
+      - "127.0.0.1:3000:3000"
 
   frontend:
     build:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
-
-volumes:
-  postgres_data:

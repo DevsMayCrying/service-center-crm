@@ -16,6 +16,9 @@ coverage
 .env
 .env.*
 !.env.example
+/backend/data/*.db-journal
+/backend/data/*.db-shm
+/backend/data/*.db-wal
 
 # Editor directories and files
 .vscode/*

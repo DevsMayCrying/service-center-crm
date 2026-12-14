@@ -53,6 +53,7 @@ export const servicePhonePreset = definePreset(Aura, {
         hover: { background: '{red.600}', border: { color: '{red.700}' } },
       },
       outlined: { border: { color: '{surface.600}' }, color: '{surface.0}' },
+      text: { primary: { color: '{red.400}', hoverBackground: 'rgba(224,36,36,.10)', activeBackground: 'rgba(224,36,36,.16)' } },
     },
     datatable: {
       header: { cell: { background: '{surface.900}', border: { color: '{surface.600}' } } },
